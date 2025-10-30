@@ -1,0 +1,124 @@
+version: '3.8'
+
+services:
+  # Idealista Scraper - Main application
+  scraper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: idealista-scraper
+    restart: unless-stopped
+
+    # Environment variables - Configure here
+    environment:
+      # Logging
+      - LOG_LEVEL=INFO
+      - LOG_FILE=/data/logs/scrapy.log
+
+      # Database (SQLite - local file)
+      - DATABASE_URL=sqlite:///data/idealista.db
+
+      # For PostgreSQL, use this instead:
+      # - DATABASE_URL=postgresql://idealista:password@postgres:5432/idealista_db
+
+      # JSON Export
+      - JSON_EXPORT_DIR=/data/json
+
+      # Spider configuration
+      - IDEALISTA_START_URL=https://www.idealista.com/venta-viviendas/madrid/carabanchel/
+
+      # Proxy configuration (set your paid proxy here)
+      # - PROXY_URL=http://user:pass@proxy.example.com:8080
+      # - PROXY_LIST=proxy1.com:8080,proxy2.com:8080
+      # - PROXY_FILE=/app/proxies.txt
+
+      # Rate limiting (adjust for your needs)
+      - DOWNLOAD_DELAY=2
+      - CONCURRENT_REQUESTS=16
+      - CONCURRENT_REQUESTS_PER_DOMAIN=8
+
+      # Memory limits
+      - MEMUSAGE_LIMIT_MB=2048
+
+      # Retry configuration
+      - PROXY_RETRY_TIMES=10
+
+    # Volumes for persistent data
+    volumes:
+      - ./data:/data
+      # Optional: mount proxy file
+      # - ./proxies.txt:/app/proxies.txt:ro
+
+    # Resource limits (adjust based on your server)
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "python", "-c", "import scrapy; print('OK')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+    # Depends on database (if using PostgreSQL)
+    # depends_on:
+    #   - postgres
+
+    # Network
+    networks:
+      - scraper-network
+
+  # PostgreSQL Database (optional - uncomment to use)
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: idealista-postgres
+  #   restart: unless-stopped
+  #
+  #   environment:
+  #     - POSTGRES_USER=idealista
+  #     - POSTGRES_PASSWORD=password
+  #     - POSTGRES_DB=idealista_db
+  #
+  #   volumes:
+  #     - postgres-data:/var/lib/postgresql/data
+  #
+  #   ports:
+  #     - "5432:5432"
+  #
+  #   networks:
+  #     - scraper-network
+
+  # pgAdmin (optional - for database management)
+  # pgadmin:
+  #   image: dpage/pgadmin4:latest
+  #   container_name: idealista-pgadmin
+  #   restart: unless-stopped
+  #
+  #   environment:
+  #     - PGADMIN_DEFAULT_EMAIL=admin@example.com
+  #     - PGADMIN_DEFAULT_PASSWORD=admin
+  #
+  #   ports:
+  #     - "5050:80"
+  #
+  #   depends_on:
+  #     - postgres
+  #
+  #   networks:
+  #     - scraper-network
+
+networks:
+  scraper-network:
+    driver: bridge
+
+# Volumes
+volumes:
+  postgres-data:
+    driver: local

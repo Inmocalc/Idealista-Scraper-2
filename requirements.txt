@@ -1,5 +1,25 @@
+# Core scraping framework
 scrapy >= 2.0.*
+
+# Proxy rotation
 scrapy-rotating-proxies >= 0.6.*
+
+# User agent rotation
 scrapy-useragents >= 0.0.*
+
+# HTTP requests (for proxy fetching if needed)
 requests >= 2.24.*
 requests-html >= 0.10.*
+
+# Database support (SQL)
+sqlalchemy >= 1.4.0
+
+# PostgreSQL support (optional - comment out if not using PostgreSQL)
+psycopg2-binary >= 2.9.0
+
+# Testing framework
+pytest >= 7.0.0
+pytest-cov >= 4.0.0
+
+# Code quality
+flake8 >= 6.0.0
